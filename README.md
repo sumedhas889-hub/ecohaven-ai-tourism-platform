@@ -202,6 +202,16 @@ All data is stored in the Supabase PostgreSQL database.
 
 ---
 
+## Project Maintenance – December 2026
+
+- Restored the Supabase PostgreSQL database connection.
+- Regenerated Prisma Client.
+- Verified backend API connectivity.
+- Verified Prisma Studio database access.
+- Restarted and verified the Next.js frontend locally.
+
+
+
 ## Future Enhancements
 
 - AI-powered travel assistant
