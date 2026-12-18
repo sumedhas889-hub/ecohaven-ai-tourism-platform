@@ -418,6 +418,7 @@ app.post(
 
 app.post(
   "/api/homestays",
+  requireAuth,
   async (req, res) => {
     try {
       const {
@@ -486,7 +487,6 @@ app.get(
 
 app.get(
   "/api/homestays/:id",
-  requireAuth,
 
   async (req, res) => {
     try {
@@ -527,6 +527,7 @@ app.get(
 
 app.put(
   "/api/homestays/:id",
+   requireAuth,
   async (req, res) => {
     try {
       const updated =

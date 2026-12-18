@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-import AuthGuard from "../authGuard";
 
 const API = "http://localhost:5000";
 
@@ -13,6 +12,7 @@ export default function Destinations() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const [form, setForm] = useState({
     name: "",
@@ -44,6 +44,10 @@ export default function Destinations() {
       setLoading(false);
     }
   };
+  useEffect(() => {
+  const token = localStorage.getItem("jwt_token");
+  setIsLoggedIn(!!token);
+}, []);
 
   useEffect(() => {
     fetchHomestays();
@@ -87,17 +91,18 @@ export default function Destinations() {
 
       const method = editingId ? "PUT" : "POST";
 
-      const response = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: form.name.trim(),
-          location: form.location.trim(),
-          price: Number(form.price),
-        }),
-      });
+     const response = await fetch(url, {
+  method,
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${localStorage.getItem("jwt_token")}`,
+  },
+  body: JSON.stringify({
+    name: form.name.trim(),
+    location: form.location.trim(),
+    price: Number(form.price),
+  }),
+});
 
       const data = await response.json();
 
@@ -166,6 +171,9 @@ export default function Destinations() {
         `${API}/api/homestays/${id}`,
         {
           method: "DELETE",
+           headers: {
+      Authorization: `Bearer ${localStorage.getItem("jwt_token")}`,
+    },
         }
       );
 
@@ -200,7 +208,6 @@ export default function Destinations() {
   };
 
   return (
-    <AuthGuard>
       <>
         <Navbar />
 
@@ -217,6 +224,7 @@ export default function Destinations() {
             </p>
 
             {/* FORM */}
+            {isLoggedIn && (
             <div className="mt-8 rounded-xl bg-white p-6 shadow">
               <h2 className="text-2xl font-bold text-[#2D4F3A]">
                 {editingId ? "Update Homestay" : "Add Homestay"}
@@ -287,7 +295,7 @@ export default function Destinations() {
                   {message}
                 </div>
               )}
-            </div>
+            </div>)}
 
             {/* LOADING */}
             {loading && (
@@ -334,23 +342,23 @@ export default function Destinations() {
                         ₹{homestay.price}
                       </p>
 
+                      {isLoggedIn && (
                       <div className="mt-5 flex gap-3">
-                        <button
-                          onClick={() => handleEdit(homestay)}
-                          className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
-                        >
-                          Edit
-                        </button>
+                     <button
+                      onClick={() => handleEdit(homestay)}
+                     className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+                     >
+                    Edit
+                     </button>
 
-                        <button
-                          onClick={() =>
-                            handleDelete(homestay.id)
-                          }
-                          className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white"
-                        >
-                          Delete
-                        </button>
-                      </div>
+                     <button
+                     onClick={() => handleDelete(homestay.id)}
+                     className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white"
+                    >
+                    Delete
+                   </button>
+                   </div>
+                  )}
                     </div>
                   ))}
                 </div>
@@ -360,6 +368,5 @@ export default function Destinations() {
 
         <Footer />
       </>
-    </AuthGuard>
   );
 }
