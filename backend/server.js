@@ -17,6 +17,7 @@ const { OAuth2Client } = require("google-auth-library");
 
 const prisma = require("./prismaClient");
 const requireAuth = require("./middleware/authMiddleware");
+const requireAdmin = require("./middleware/adminMiddleware");
 
 const app = express();
 
@@ -265,18 +266,25 @@ app.post(
         });
       }
 
-      const token = jwt.sign(
-        {
-          userId: user.id,
-          email: user.email
-        },
+      const role =
+  user.email.toLowerCase() ===
+  process.env.ADMIN_EMAIL.toLowerCase()
+    ? "admin"
+    : "customer";
 
-        process.env.JWT_SECRET,
+const token = jwt.sign(
+  {
+    userId: user.id,
+    email: user.email,
+    role
+  },
 
-        {
-          expiresIn: "7d"
-        }
-      );
+  process.env.JWT_SECRET,
+
+  {
+    expiresIn: "7d"
+  }
+);
 
       return res.status(200).json({
         message: "Login successful",
@@ -373,18 +381,25 @@ app.post(
         });
       }
 
-      const token = jwt.sign(
-        {
-          userId: user.id,
-          email: user.email
-        },
+      const role =
+  user.email.toLowerCase() ===
+  process.env.ADMIN_EMAIL.toLowerCase()
+    ? "admin"
+    : "customer";
 
-        process.env.JWT_SECRET,
+const token = jwt.sign(
+  {
+    userId: user.id,
+    email: user.email,
+    role
+  },
 
-        {
-          expiresIn: "7d"
-        }
-      );
+  process.env.JWT_SECRET,
+
+  {
+    expiresIn: "7d"
+  }
+);
 
       return res.status(200).json({
         message:
@@ -419,7 +434,8 @@ app.post(
 app.post(
   "/api/homestays",
   requireAuth,
-  async (req, res) => {
+   requireAdmin,
+   async (req, res) => {
     try {
       const {
         name,
@@ -528,7 +544,9 @@ app.get(
 app.put(
   "/api/homestays/:id",
    requireAuth,
-  async (req, res) => {
+   requireAdmin,
+  
+   async (req, res) => {
     try {
       const updated =
         await prisma.homestay.update({
@@ -563,6 +581,7 @@ app.put(
 app.delete(
   "/api/homestays/:id",
   requireAuth,
+   requireAdmin,
 
   async (req, res) => {
     try {
