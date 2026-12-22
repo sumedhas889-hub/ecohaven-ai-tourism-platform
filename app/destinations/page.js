@@ -8,11 +8,13 @@ const API = "http://localhost:5000";
 
 export default function Destinations() {
   const [homestays, setHomestays] = useState([]);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
 
   const [form, setForm] = useState({
     name: "",
@@ -44,9 +46,31 @@ export default function Destinations() {
       setLoading(false);
     }
   };
-  useEffect(() => {
+ useEffect(() => {
   const token = localStorage.getItem("jwt_token");
-  setIsLoggedIn(!!token);
+
+  if (!token) {
+    setIsLoggedIn(false);
+    setIsAdmin(false);
+    return;
+  }
+
+  try {
+    const base64Url = token.split(".")[1];
+    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(
+      base64.length + (4 - base64.length % 4) % 4,
+      "="
+    );
+
+    const payload = JSON.parse(atob(padded));
+
+    setIsLoggedIn(true);
+    setIsAdmin(payload.role === "admin");
+  } catch (error) {
+    setIsLoggedIn(false);
+    setIsAdmin(false);
+  }
 }, []);
 
   useEffect(() => {
@@ -224,7 +248,7 @@ export default function Destinations() {
             </p>
 
             {/* FORM */}
-            {isLoggedIn && (
+            {isAdmin && (
             <div className="mt-8 rounded-xl bg-white p-6 shadow">
               <h2 className="text-2xl font-bold text-[#2D4F3A]">
                 {editingId ? "Update Homestay" : "Add Homestay"}
@@ -342,7 +366,7 @@ export default function Destinations() {
                         ₹{homestay.price}
                       </p>
 
-                      {isLoggedIn && (
+                      {isAdmin && (
                       <div className="mt-5 flex gap-3">
                      <button
                       onClick={() => handleEdit(homestay)}
